@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from mesa import chat, estado, servidor
+from mesa_rol import chat, estado, servidor
 
 from apoyo import REPO, repo_temporal
 
@@ -117,7 +117,7 @@ class TestMCPDeUnaPartida(Base):
     def test_rechaza_otra_partida_y_cambiar_de_partida(self):
         from unittest import mock
 
-        from mesa import mcp
+        from mesa_rol import mcp
 
         with mock.patch.dict("os.environ", {"MESA_PARTIDA": "neva"}):
             ok, texto = mcp.ejecutar(mcp.construir_argumentos("turno", {"partida": "otra", "resumen": "x"}))

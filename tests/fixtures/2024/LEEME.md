@@ -1,6 +1,6 @@
 # Fixtures 2024
 
-Muestras mínimas del SRD 5.2.1 en el mismo formato que la caché de `mesa/fuentes.py`
+Muestras mínimas del SRD 5.2.1 en el mismo formato que la caché de `mesa_rol/fuentes.py`
 (`{cache, fuente, datos}`): sirven para las pruebas y para el corte vertical de reglas
 2024 sin depender de la red. No son corpus: un conjuro y una condición, con procedencia.
 

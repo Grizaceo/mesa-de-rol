@@ -1,9 +1,8 @@
 import io
-import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from mesa import cli, estado, informes, mapas, mcp, memoria
+from mesa_rol import cli, estado, informes, mapas, mcp, memoria
 
 from apoyo import repo_temporal
 

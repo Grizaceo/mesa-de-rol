@@ -16,16 +16,33 @@ La primera partida, *Los Hermanos del Neva* (Rusia, 1917), está guardada en pau
 **Esquemas.** Cada partida declara el suyo en `partida.json`. Las de antes de los esquemas (como
 *Los Hermanos del Neva*) son legacy (`d20-simple`, cuatro atributos-bono) y se abren tal como
 quedaron. Las nuevas nacen en el esquema 2 (`dnd-2024`, seis características con puntuación,
-valores derivados en `mesa/esquemas.py`); su motor de reglas llega con el corte vertical 2024
-(P2) y hasta entonces `prueba`, `ataque` y `nivel` se niegan a calcular sobre ellas en vez de
-hacerlo mal.
+valores derivados en `mesa_rol/esquemas.py`). `prueba`, `ataque`, salvaciones y habilidades ya
+calculan con el motor 2024; subir de nivel sigue siendo mecánica de `d20-simple` y se rechaza
+en una partida 2024 en vez de aplicarse mal.
+
+## Probar en cinco minutos
+
+Requisitos: Python 3.10 o más y git. El motor no tiene dependencias de Python. Para el chat
+dentro del visor necesitas además un agente ACP instalado (Hermes, Devin, Codex, Claude Code o
+Gemini CLI); sin él, el visor abre sin chat y se narra desde la terminal.
+
+```bash
+git clone https://github.com/Grizaceo/mesa-de-rol.git
+cd mesa-de-rol
+bin/mesa partidas          # la partida de ejemplo es los-hermanos-del-neva
+bin/mesa usar los-hermanos-del-neva
+bin/mesa retomar --narrador "mi-harness/mi-modelo"
+bin/mesa servir            # visor en http://127.0.0.1:8765 (sin chat)
+```
+
+La distribución soportada es el repositorio clonado: ahí viven `AGENTS.md`, `guias/`, `reglas/`
+y las partidas de ejemplo. El wheel instala la CLI y el visor, pero no el contrato ni las guías.
 
 ## Jugar, con el harness que quieras
 
 El narrador puede vivir en Claude Code, Codex, Hermes, OpenCode, Devin, Gemini CLI, Cursor o cualquier agente que lea `AGENTS.md`:
 
 ```bash
-cd ~/.hermes/workspace/ACTIVE/mesa-de-rol
 claude      # o: codex · hermes · opencode · devin · gemini · cursor-agent
 # luego: «retomemos la partida» (o /retomar donde haya comandos)
 ```
@@ -57,10 +74,12 @@ bin/mesa servir --agente hermes --tailscale  # además, escribir desde tu otro e
 
 El agente sigue siendo el mismo, con este `AGENTS.md` y el MCP `mesa` de la partida; lo que piensa y lo
 que leen sus herramientas no se muestra. Sin `--agente`, el centro muestra la bitácora como conversación
-y se narra desde la terminal, como siempre. Ver [`guias/seguridad.md`](guias/seguridad.md).
+y se narra desde la terminal, como siempre. `--tailscale` es opt-in: sin esa bandera el visor no
+publica nada fuera de `127.0.0.1`. Ver [`guias/seguridad.md`](guias/seguridad.md).
 
 No hay que instalar nada: Python ≥ 3.10, sin dependencias. `bin/mesa` es la CLI. Si se prefiere
-instalarla, `uv tool install .` o `pip install -e .` dejan disponible el comando `mesa`.
+instalar el comando, `pipx install .` o `uv tool install .` instalan la CLI y el visor; para
+tener también `AGENTS.md`, `guias/` y `reglas/`, usa el repositorio clonado.
 
 **Dónde viven los datos.** Corriendo desde el repositorio, en `partidas/`, `lecciones/` y
 `biblioteca/` del propio repo. Con el paquete instalado (wheel), en `$MESA_RAIZ` si está definida,
@@ -73,6 +92,7 @@ desincronizó. El paquete nunca lleva partidas, lecciones ni bibliotecas persona
 
 | Comando | Para qué |
 |---|---|
+| `mesa --version` | Versión instalada |
 | `mesa partidas` / `usar <slug>` / `nueva <slug> --titulo` | Elegir o crear partida |
 | `mesa retomar --narrador "<harness>/<modelo>"` | Empezar o retomar: traspaso pendiente, lecciones, reglas de la casa y estado |
 | `mesa pausar --pendiente "..." [--commit]` | Dejar el traspaso para el próximo narrador, en cualquier harness |
@@ -96,7 +116,7 @@ desincronizó. El paquete nunca lleva partidas, lecciones ni bibliotecas persona
 | `mesa imagen ninguna\|elegir\|buscar\|generar\|biblioteca-agregar` | Imagen de la escena |
 | `mesa guardar` | «Guardar partida»: resumen copiable más un archivo |
 | `mesa retro` / `leccion agregar\|listar\|retirar\|incorporar\|fase` | Retrospectiva y lecciones |
-| `mesa servir [--agente hermes\|devin\|gemini] [--agente-cmd '...'] [--tailscale]` | El visor; con agente, el chat con el narrador por ACP |
+| `mesa servir [--agente hermes\|devin\|codex\|claude\|gemini] [--agente-cmd '...'] [--tailscale]` | El visor; sin `--agente` abre sin chat; con agente, chat por ACP |
 | `mesa harness lista\|sync\|verificar\|instrucciones <id>` | Adaptadores por harness y su comprobación |
 | `mesa recursos sync\|verificar` | Copia de los recursos que viaja en el paquete instalable |
 | `mesa fuentes listar\|buscar\|actualizar\|ver` | Catálogo externo con procedencia (Open5e, documento `srd-2024`): licencia, URL y fecha por entrada; la red solo en `buscar` y `actualizar` |
@@ -119,10 +139,10 @@ AGENTS.md          contrato del director IA: la fuente para todos los harnesses
 adaptadores/       origen de los comandos (/retomar, /pausar, /nueva-historia) y de la skill de Hermes
 CLAUDE.md GEMINI.md .mcp.json .codex/ .opencode/ .gemini/ .cursor/ .claude/ .aider.conf.yml
                    generados por `bin/mesa harness sync` (no editar a mano)
-bin/mesa           CLI · bin/mesa-mcp: servidor MCP por stdio
+bin/mesa           CLI · bin/mesa-mcp: servidor MCP por stdio (`mesa-mcp` en el paquete instalado)
 reglas/            el reglamento d20-simple (manda)
 guias/             jugadores, director, sesión cero, habilidades, combate, condiciones, entorno, imágenes, lecciones, fuente SRD
-mesa/              motor en Python: dados, reglas, estado, imágenes, informes, servidor, CLI
+mesa_rol/           motor en Python: dados, reglas, estado, imágenes, informes, servidor, CLI
 visor/             visor web (HTML, CSS y JS sin dependencias)
 partidas/<slug>/   partida.json (público), eventos.jsonl, biblia.md, director.md (secreto), retro.md, guardados/, imagenes/
 partidas/_plantilla/  esqueleto de las historias nuevas
@@ -144,7 +164,14 @@ tests/             python3 -m unittest
 
 ```bash
 python3 -m unittest discover -s tests -v
+bin/mesa recursos verificar
+bin/mesa harness verificar
+ruff check .
+python -m build && python -m twine check dist/*
 ```
+
+La CI corre la suite en Python 3.10–3.14, el lint y el build del wheel y del sdist. Los tags
+`v*` generan un GitHub Release con los artefactos.
 
 ## Pendiente / ideas
 
@@ -154,5 +181,7 @@ python3 -m unittest discover -s tests -v
 
 ## Licencias
 
-Las reglas adaptan el SRD 5.2.1 de Wizards of the Coast (CC-BY-4.0); ver [`LICENCIA-SRD.md`](LICENCIA-SRD.md).
+El código se distribuye bajo la licencia MIT; ver [`LICENSE`](LICENSE). Las reglas adaptan el
+SRD 5.2.1 de Wizards of the Coast (CC-BY-4.0) y las imágenes de la biblioteca que lo declaran
+son CC0; la atribución completa está en [`NOTICE`](NOTICE) y [`LICENCIA-SRD.md`](LICENCIA-SRD.md).
 Compatible con quinta edición, sin afiliación con Wizards of the Coast.

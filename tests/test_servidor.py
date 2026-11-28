@@ -4,7 +4,7 @@ import unittest
 import urllib.error
 import urllib.request
 
-from mesa import cli, estado, mapas, servidor
+from mesa_rol import cli, estado, mapas, servidor
 
 from apoyo import repo_temporal
 
@@ -160,6 +160,7 @@ class TestProyeccionDeZona(unittest.TestCase):
         p = self.zona("&origen=F4&destino=B2")
         mapa = estado.cargar("neva")["escena"]["mapa"]
         lin = mapas.linea_entre(mapa, "F4", "B2")
+        self.assertIsNotNone(lin)
         for celda in p["linea"]["obstaculos"]:
             self.assertRegex(celda, r"^[A-Z]\d{1,2}$", f"{celda} no es una casilla")
 

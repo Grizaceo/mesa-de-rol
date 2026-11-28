@@ -34,6 +34,31 @@ def _git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(estado.RAIZ), *args], capture_output=True, text=True)
 
 
+def _archivos_de_partida(slug: str) -> list[str]:
+    """Archivos narrativos de una partida, sin estado de ejecución ni imágenes locales.
+
+    `partidas/*` está en `.gitignore` para que las partidas se queden en cada equipo.
+    `pausar --commit` es la excepción deliberada: guarda solo lo que hace falta para
+    retomar en otra máquina, no candados, transacciones, sesiones del narrador ni
+    imágenes raster pesadas.
+    """
+    base = estado.RAIZ / "partidas" / slug
+    if not base.is_dir():
+        return []
+    excluidos = {".candado", ".narrador.json", "eventos.jsonl.tmp"}
+    raster = {".png", ".jpg", ".jpeg", ".webp"}
+    archivos = []
+    for ruta in sorted(base.rglob("*")):
+        if not ruta.is_file():
+            continue
+        if ruta.name in excluidos or ruta.name.startswith(".transaccion.json"):
+            continue
+        if ruta.suffix.lower() in raster:
+            continue
+        archivos.append(str(ruta.relative_to(estado.RAIZ)))
+    return archivos
+
+
 def pausar(slug: str, pendiente: str, commit: bool = False) -> str:
     datos = estado.cargar(slug)
     avisos = informes.revisar(datos)
@@ -52,9 +77,25 @@ def pausar(slug: str, pendiente: str, commit: bool = False) -> str:
 def _commit(slug: str, pendiente: str, narrador: str | None) -> str:
     if _git("rev-parse", "--is-inside-work-tree").returncode != 0:
         return "No es un repo git: nada que commitear."
-    rutas = [p for p in (f"partidas/{slug}", "lecciones", "biblioteca") if (estado.RAIZ / p).exists()]
-    _git("add", "--", *rutas)
-    if _git("diff", "--cached", "--quiet", "--", *rutas).returncode == 0:
+
+    # `lecciones/` y `biblioteca/` se añaden normal; la partida va forzada porque
+    # `.gitignore` ignora `partidas/*` a propósito, pero `--commit` es la excepción.
+    rutas: list[str] = []
+    for carpeta in ("lecciones", "biblioteca"):
+        if (estado.RAIZ / carpeta).exists():
+            r = _git("add", "--", carpeta)
+            if r.returncode != 0:
+                return f"git add {carpeta} falló: {r.stderr.strip() or r.stdout.strip()}"
+            rutas.append(carpeta)
+
+    archivos = _archivos_de_partida(slug)
+    if archivos:
+        r = _git("add", "-f", "--", *archivos)
+        if r.returncode != 0:
+            return f"git add partidas/{slug} falló: {r.stderr.strip() or r.stdout.strip()}"
+        rutas.extend(archivos)
+
+    if not rutas or _git("diff", "--cached", "--quiet", "--", *rutas).returncode == 0:
         return "Sin cambios que commitear."
     resumen = pendiente if len(pendiente) <= 60 else pendiente[:57] + "..."
     mensaje = f"pausa({slug}): {resumen}\n\nNarrador: {narrador or 'sin identificar'}"

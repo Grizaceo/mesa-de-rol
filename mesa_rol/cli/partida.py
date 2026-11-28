@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from .. import estado, informes, sesion
-from .comunes import _cargar, _imprimir
+from .comunes import _cargar
 
 def c_partidas(args) -> None:
     try:
@@ -25,8 +25,8 @@ def c_usar(args) -> None:
 def c_nueva(args) -> None:
     ruta = estado.nueva_partida(args.slug, args.titulo)
     estado.usar(args.slug)
-    print(f"Creada {ruta.relative_to(estado.RAIZ)} y marcada como activa.")
-    print("Siguiente: completa biblia.md y partida.json (personajes), y luego `mesa contexto --completo`.")
+    print(f"Creada {ruta} y marcada como activa.")
+    print(f"Siguiente: completa {ruta / 'biblia.md'} y {ruta / 'partida.json'} (personajes), y luego `mesa contexto --completo`.")
 
 
 def c_estado(args) -> None:

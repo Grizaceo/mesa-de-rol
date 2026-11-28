@@ -4,7 +4,14 @@ __pycache__/
 *.json.tmp
 .env
 build/
+dist/
 *.egg-info/
+.ruff_cache/
+.pytest_cache/
+# Carpetas locales de trabajo: no forman parte del proyecto.
+.hermes/
+.tmp/
+videos/
 # Las imágenes generadas o descargadas pesan: se quedan locales.
 partidas/*/imagenes/*.png
 partidas/*/imagenes/*.jpg

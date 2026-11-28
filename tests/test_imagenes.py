@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from unittest import mock
 
-from mesa import imagenes, servidor
+from mesa_rol import imagenes, servidor
 
 from apoyo import repo_temporal
 

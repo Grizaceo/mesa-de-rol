@@ -279,12 +279,13 @@ def contexto(slug: str, completo: bool = False, n_eventos: int = 15) -> str:
             "",
         ]
     doc_reglas = estado.RAIZ / "reglas" / f"{datos.get('reglamento', 'd20-simple')}.md"
-    lecturas = ["`AGENTS.md` (tu contrato)"]
+    contrato = estado.RAIZ / "AGENTS.md"
+    lecturas = [f"`{contrato}` (tu contrato)"] if contrato.exists() else ["el contrato del director (`AGENTS.md` en el repo)"]
     if doc_reglas.exists():
-        lecturas.append(f"`reglas/{doc_reglas.name}`")
-    lecturas.append(f"`{base.relative_to(estado.RAIZ)}/biblia.md`")
+        lecturas.append(f"`{doc_reglas}`")
+    lecturas.append(f"`{base / 'biblia.md'}`")
     partes += [
-        "Lee también: " + ", ".join(lecturas) + f". `{base.relative_to(estado.RAIZ)}/director.md` es secreto: "
+        "Lee también: " + ", ".join(lecturas) + f". `{base / 'director.md'}` es secreto: "
         "léelo con tu herramienta de lectura de archivos, nunca imprimiéndolo en la terminal, que los jugadores también miran.",
         "",
         "## Lecciones aplicables (de historias anteriores)",
@@ -324,7 +325,7 @@ def guardado(slug: str) -> tuple[str, str]:
     ruta = estado.dir_partida(slug) / "guardados" / nombre
     ruta.parent.mkdir(exist_ok=True)
     ruta.write_text(texto, encoding="utf-8")
-    return texto, str(ruta.relative_to(estado.RAIZ))
+    return texto, str(ruta)
 
 
 def retro(slug: str) -> str:

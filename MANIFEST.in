@@ -1,0 +1,18 @@
+include LICENSE
+include NOTICE
+include LICENCIA-SRD.md
+include README.md
+include AGENTS.md
+include CHANGELOG.md
+include SECURITY.md
+include .env.example
+recursive-include guias *.md
+recursive-include reglas *.md
+recursive-include adaptadores *
+recursive-include visor *
+recursive-include partidas/_plantilla *
+recursive-include partidas/los-hermanos-del-neva *
+recursive-include biblioteca *.md *.json
+recursive-include tests *.py
+recursive-exclude * __pycache__
+global-exclude *.pyc

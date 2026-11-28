@@ -14,7 +14,7 @@ conocen: lo demás sigue en director.md.
 Las distancias en la cuadrícula cuentan casillas como en D&D 2024: la diagonal vale una.
 
 La implementación está partida en módulos, pero esta fachada reexporta todo lo que
-tenía: `mesa.mapas.zona_texto` sigue siendo `mesa.mapas.zona_texto`.
+tenía: `mesa_rol.mapas.zona_texto` sigue siendo `mesa_rol.mapas.zona_texto`.
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ from .zona import (
     semantica_terreno,
     terrenos_mapa,
     zona_texto,
-    _resumen_terreno,
+    _resumen_terreno as _resumen_terreno,
 )
 from .generadores import generar_zona
 from .mundo import (
@@ -83,7 +83,7 @@ from .mundo import (
     recta,
     RITMOS_VIAJE,
     TIPOS_TRAZO,
-    _detalle_ruta,
+    _detalle_ruta as _detalle_ruta,
 )
 from .catalogo import (
     asegurar_mapa_escena,

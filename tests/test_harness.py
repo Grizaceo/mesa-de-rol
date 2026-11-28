@@ -1,11 +1,15 @@
 import json
 import os
 import subprocess
-import tomllib
 import unittest
 from unittest import mock
 
-from mesa import estado, harness, informes, sesion
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10: el extra `test` instala tomli
+    import tomli as tomllib
+
+from mesa_rol import estado, harness, informes, sesion
 
 from apoyo import REPO, repo_temporal
 
@@ -73,7 +77,7 @@ class TestSesiones(unittest.TestCase):
             self.assertIn("antes: claude-code/opus", texto)
             import io
             from contextlib import redirect_stdout
-            from mesa import cli
+            from mesa_rol import cli
             with redirect_stdout(io.StringIO()):
                 cli.main(["turno", "--accion", "Jualjin=¿Quién te persigue?", "--resumen", "Stepán responde"])
             self.assertNotIn("pausa", estado.cargar("neva"))
@@ -97,6 +101,32 @@ class TestSesiones(unittest.TestCase):
             self.assertIn("## Anteriormente", texto)
             self.assertIn("- Turno 11:", texto)
             self.assertLess(texto.index("## Anteriormente"), texto.index("## Retomar aquí"))
+
+    def test_pausar_con_commit_incluye_partida_nueva_ignorada(self):
+        with repo_temporal() as raiz:
+            (raiz / ".gitignore").write_text("partidas/*\n", encoding="utf-8")
+            git = lambda *a: subprocess.run(["git", "-C", str(raiz), *a], capture_output=True, text=True, check=True)
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            git("add", "-A")
+            git("commit", "-q", "-m", "inicio")
+            estado.nueva_partida("recien", "Recién creada")
+            (raiz / "partidas" / "recien" / "imagenes" / "mapa.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            salida = sesion.pausar("recien", "Estreno", commit=True)
+            self.assertIn("Commit", salida)
+            nombres = git("show", "--name-only", "--format=", "HEAD").stdout.splitlines()
+            self.assertIn("partidas/recien/partida.json", nombres)
+            self.assertIn("partidas/recien/biblia.md", nombres)
+            self.assertNotIn("partidas/recien/imagenes/mapa.png", nombres)
+            self.assertFalse(any(n.endswith((".candado", ".narrador.json")) for n in nombres))
+            self.assertIn("Sin cambios", sesion._commit("recien", "otra", None))
+
+    def test_retomar_muestra_rutas_absolutas(self):
+        with repo_temporal() as raiz:
+            texto = sesion.retomar("neva", "hermes/kimi-k3")
+            self.assertIn(str(raiz / "partidas" / "neva" / "biblia.md"), texto)
+            self.assertIn(str(raiz / "partidas" / "neva" / "director.md"), texto)
 
     def test_pausar_con_commit(self):
         with repo_temporal() as raiz:

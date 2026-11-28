@@ -13,7 +13,7 @@ import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from mesa import cli, esquemas, estado, informes, reglas
+from mesa_rol import cli, esquemas, estado, informes, reglas
 
 from apoyo import REPO, repo_temporal
 

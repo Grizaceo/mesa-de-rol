@@ -122,9 +122,10 @@ def probar_mcp() -> tuple[bool, str]:
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
     )) + "\n"
     entorno = dict(os.environ, PYTHONPATH=str(_raiz()), MESA_RAIZ=str(_raiz()))
+    cwd = _raiz() if _raiz().is_dir() else None
     try:
-        r = subprocess.run([sys.executable, "-m", "mesa.mcp"], input=peticiones, capture_output=True,
-                           text=True, timeout=20, cwd=_raiz(), env=entorno)
+        r = subprocess.run([sys.executable, "-m", "mesa_rol.mcp"], input=peticiones, capture_output=True,
+                           text=True, timeout=20, cwd=cwd, env=entorno)
         respuestas = [json.loads(l) for l in r.stdout.splitlines() if l.strip()]
         herramientas = respuestas[1]["result"]["tools"]
         return True, f"responde: {len(herramientas)} herramientas ({', '.join(h['name'] for h in herramientas)})"
@@ -163,12 +164,25 @@ def escanear_hermes() -> tuple[str, str]:
 
 def verificar() -> list[tuple[str, str, str]]:
     resultados = []
-    resultados.append(("AGENTS.md", "ok" if (_raiz() / "AGENTS.md").exists() else "fallo", "contrato del director"))
-    pendientes = diferencias()
-    resultados.append(("adaptadores", "fallo" if pendientes else "ok",
-                       f"desincronizados: {', '.join(pendientes)} (corre `bin/mesa harness sync`)" if pendientes else "en sincronía con AGENTS.md y adaptadores/"))
-    lanzador = _raiz() / MCP
-    resultados.append(("bin/mesa-mcp", "ok" if lanzador.exists() and os.access(lanzador, os.X_OK) else "fallo", "lanzador del servidor MCP"))
+    checkout = distribucion.raiz_checkout()
+    if checkout is None:
+        # Instalado desde un wheel: no hay AGENTS.md ni lanzador que comprobar; el MCP
+        # se arranca con `python -m mesa_rol.mcp` y los adaptadores no se comparan.
+        resultados.append(("AGENTS.md", "omitido", "instalado desde un wheel: el contrato vive en el repositorio"))
+        resultados.append(("adaptadores", "omitido", "instalado desde un wheel: no hay checkout que comparar"))
+        resultados.append(("bin/mesa-mcp", "omitido", "instalado desde un wheel: usa `mesa-mcp` o `python -m mesa_rol.mcp`"))
+        resultados.append(("recursos empaquetados", *distribucion.verificar()))
+        ok, detalle = probar_mcp()
+        resultados.append(("servidor MCP", "ok" if ok else "fallo", detalle))
+        resultados.append(("escáner de Hermes", "omitido", "instalado desde un wheel: no hay AGENTS.md que escanear"))
+        return resultados
+    else:
+        resultados.append(("AGENTS.md", "ok" if (_raiz() / "AGENTS.md").exists() else "fallo", "contrato del director"))
+        pendientes = diferencias()
+        resultados.append(("adaptadores", "fallo" if pendientes else "ok",
+                           f"desincronizados: {', '.join(pendientes)} (corre `bin/mesa harness sync`)" if pendientes else "en sincronía con AGENTS.md y adaptadores/"))
+        lanzador = _raiz() / MCP
+        resultados.append(("bin/mesa-mcp", "ok" if lanzador.exists() and os.access(lanzador, os.X_OK) else "fallo", "lanzador del servidor MCP"))
     resultados.append(("recursos empaquetados", *distribucion.verificar()))
     ok, detalle = probar_mcp()
     resultados.append(("servidor MCP", "ok" if ok else "fallo", detalle))
@@ -177,6 +191,12 @@ def verificar() -> list[tuple[str, str, str]]:
 
 
 def instrucciones(id_: str) -> str:
+    if distribucion.raiz_checkout() is None:
+        return (
+            "Este paquete se instaló desde un wheel: trae la CLI y el visor, pero no AGENTS.md, "
+            "guias/ ni reglas/. Para narrar, clona https://github.com/Grizaceo/mesa-de-rol y abre "
+            "tu harness en esa carpeta. El servidor MCP queda disponible como `mesa-mcp`."
+        )
     r = _raiz()
     textos = {
         "claude-code": f"cd {r} && claude\n→ /retomar (o «retomemos la partida»). Aprueba el servidor MCP «mesa» de .mcp.json la primera vez.",

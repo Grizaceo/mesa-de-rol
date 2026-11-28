@@ -13,9 +13,17 @@ from .comunes import _cargar, _imprimir
 def c_harness(args) -> None:
     if args.accion == "lista":
         raiz = estado.RAIZ
+        instalado = distribucion.raiz_checkout() is None
+        if instalado:
+            print("Paquete instalado: la CLI y el visor funcionan, pero AGENTS.md, guias/ y reglas/ "
+                  "viven en el repositorio clonado (https://github.com/Grizaceo/mesa-de-rol).")
+            print()
         for h in harness.HARNESSES:
             faltan = [a for a in h["archivos"] if not (raiz / a).exists()]
-            marca = "✗ faltan " + ", ".join(faltan) if faltan else "✓"
+            if instalado:
+                marca = "– requiere el repositorio clonado"
+            else:
+                marca = "✗ faltan " + ", ".join(faltan) if faltan else "✓"
             print(f"{h['nombre']:<16} {marca}")
             print(f"  instrucciones: {h['instrucciones']}")
             print(f"  herramientas:  CLI bin/mesa · MCP {h['mcp']}")
@@ -161,8 +169,9 @@ def c_servir(args) -> None:
     from .. import servidor
 
     comando = shlex.split(args.agente_cmd) if args.agente_cmd else None
-    agente = None if getattr(args, "sin_agente", False) else (args.agente or ("agente" if comando else "hermes"))
-    tailscale = False if getattr(args, "sin_tailscale", False) else (True if args.tailscale else None)
+    agente = None if getattr(args, "sin_agente", False) else (args.agente or ("agente" if comando else None))
+    # Tailscale es opt-in: sin --tailscale el visor no intenta publicar nada fuera de loopback.
+    tailscale = bool(args.tailscale) and not getattr(args, "sin_tailscale", False)
     clave_sala = getattr(args, "clave_sala", None) or (secrets.token_urlsafe(16) if getattr(args, "sala", False) else None)
     servidor.servir(args.host, args.puerto, agente=agente, comando=comando if agente else None,
                     tailscale=tailscale, usuarios=args.tailscale_usuario, clave_sala=clave_sala)

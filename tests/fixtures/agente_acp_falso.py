@@ -2,7 +2,7 @@
 
 Según lo que diga el mensaje del jugador:
 - siempre: piensa (no debe verse), lee «director.md» con contenido secreto (no debe verse) y responde;
-- «tira»: registra una tirada de verdad con el MCP de la partida (`python -m mesa tirar`) a mitad del texto;
+- «tira»: registra una tirada de verdad con el MCP de la partida (`python -m mesa_rol tirar`) a mitad del texto;
 - «permiso»: pide permiso para un comando y cuenta qué le contestaron;
 - «lento»: tarda hasta que lo cancelan.
 Dice «nueva» si el mensaje traía el preámbulo de sesión nueva y «seguida» si no.
@@ -59,7 +59,7 @@ def turno(ident, params):
         texto(sesion, "Tiras el dado")
         actualizar(sesion, {"sessionUpdate": "tool_call", "toolCallId": "t2", "title": "mcp_mesa_tirar", "kind": "other", "status": "in_progress"})
         env = {**os.environ, **sesiones[sesion]["env"]}
-        subprocess.run([sys.executable, "-m", "mesa", "tirar", "1d20", "--etiqueta", "falso"], env=env, capture_output=True, check=True)
+        subprocess.run([sys.executable, "-m", "mesa_rol", "tirar", "1d20", "--etiqueta", "falso"], env=env, capture_output=True, check=True)
         time.sleep(0.6)  # que el vigía de la bitácora lo vea antes del texto que sigue
         actualizar(sesion, {"sessionUpdate": "tool_call_update", "toolCallId": "t2", "status": "completed"})
         texto(sesion, " y sale lo que sale.")

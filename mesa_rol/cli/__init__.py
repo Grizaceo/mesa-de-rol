@@ -4,7 +4,7 @@ Cada comando que tira dados o cambia el estado deja un evento en la bitácora,
 y el visor (`mesa servir`) lo muestra en vivo.
 
 La implementación está partida en módulos (comandos por dominio, parser cacheado),
-pero esta fachada sigue exportando `main`: `from mesa import cli` no cambia.
+pero esta fachada sigue exportando `main`: `from mesa_rol import cli` no cambia.
 """
 
 from __future__ import annotations

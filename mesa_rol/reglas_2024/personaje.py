@@ -9,7 +9,7 @@ from ..texto import norm
 from .catalogo import (
     CLASES_2024, CONDICIONES_2024, HABILIDADES_2024, _ALIAS_CONDICION_EN,
     _ARRAY_ESTANDAR, _ATRIBUTOS_SOLO_LEGACY, _COLORES_PJ, _FANTASIA, _FORMAS_CLASE,
-    _FUTURO, _HABILIDAD_POR_CLAVE, _NO_ACTUA, _TIPOS_DANO_ALIAS,
+    _FUTURO, _HABILIDAD_POR_CLAVE, _TIPOS_DANO_ALIAS,
 )
 
 def condicion_de_catalogo(nombre: str) -> dict | None:

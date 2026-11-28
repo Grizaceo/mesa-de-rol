@@ -1,7 +1,7 @@
 """Qué es programa (inmutable) y qué son datos (mutables).
 
 Inmutables: `visor/`, `partidas/_plantilla/` y `adaptadores/`. Cuando se corre desde el
-repositorio se usan los originales; el wheel lleva una copia en `mesa/recursos/`, que
+repositorio se usan los originales; el wheel lleva una copia en `mesa_rol/recursos/`, que
 `diferencias()` mantiene honesta (`bin/mesa recursos sync` la actualiza).
 
 Mutables: `partidas/`, `biblioteca/`, `lecciones/` y `.mesa-activa`. Viven siempre bajo

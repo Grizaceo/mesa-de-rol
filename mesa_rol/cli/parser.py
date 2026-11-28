@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .. import chat, fuentes, harness, imagenes, informes, lecciones, mapas, memoria
+from .. import __version__, chat, fuentes, harness, imagenes, informes, lecciones, mapas, memoria
 from .comunes import CAMBIOS, _bono
 
 
@@ -13,12 +13,13 @@ def _despachar(args):
 
     Así el parser puede cachearse y `patch.object(cli, "c_estado")` sigue valiendo.
     """
-    from mesa import cli as fachada
+    from mesa_rol import cli as fachada
     return getattr(fachada, f"c_{args.comando}")(args)
 
 
 def _armar() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="mesa", description="Herramientas del director para la mesa de rol.")
+    p.add_argument("--version", action="version", version=f"mesa {__version__}")
     p.add_argument("-p", "--partida", help="slug de la partida (por defecto, la activa)")
     p.add_argument("--json", action="store_true", help="salida en JSON")
     sub = p.add_subparsers(dest="comando", required=True, metavar="COMANDO")
@@ -286,13 +287,13 @@ def _armar() -> argparse.ArgumentParser:
     e = lsub.add_parser("fase", help="limita la lección a una fase: sesion-cero | siempre"); e.add_argument("id")
     e.add_argument("fase", choices=lecciones.FASES + ("siempre",))
     cmd("retro", "estadísticas de la partida y plantilla de retrospectiva")
-    s = cmd("servir", "abre el visor local con el chat del narrador activo por defecto")
+    s = cmd("servir", "abre el visor local; sin --agente no hay chat de narrador")
     s.add_argument("--host", default="127.0.0.1"); s.add_argument("--puerto", type=int, default=8765)
-    s.add_argument("--agente", choices=sorted(chat.AGENTES), default="hermes", help="narrador del chat por ACP: hermes (por defecto), devin o gemini")
+    s.add_argument("--agente", choices=sorted(chat.AGENTES), default=None, help="narrador del chat por ACP: hermes, devin, codex, claude o gemini (sin esto, el visor abre sin chat)")
     s.add_argument("--sin-agente", action="store_true", help="abre el visor en modo solo lectura (sin chat de narrador)")
     s.add_argument("--agente-cmd", metavar="'COMANDO ACP'", help="otro agente ACP por stdio, p. ej. 'hermes -p otro acp'")
-    s.add_argument("--tailscale", action="store_true", help="exige habilitar escritura por `tailscale serve` al dueño del nodo")
-    s.add_argument("--sin-tailscale", action="store_true", help="desactiva la escritura por Tailscale aunque el nodo esté conectado")
+    s.add_argument("--tailscale", action="store_true", help="habilita la escritura por `tailscale serve` para el dueño del nodo")
+    s.add_argument("--sin-tailscale", action="store_true", help="compatibilidad: Tailscale ya está desactivado sin --tailscale")
     s.add_argument("--tailscale-usuario", action="append", metavar="LOGIN", help="con --tailscale: quién puede escribir (repetible)")
     s.add_argument("--sala", action="store_true", help="habilita sala online con código de invitación autogenerado")
     s.add_argument("--clave-sala", metavar="CLAVE", help="habilita sala online con la clave indicada")

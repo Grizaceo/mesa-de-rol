@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from contextlib import redirect_stderr, redirect_stdout
 
-from mesa import chat, cli, estado, mapas, reglas_2024, servidor
+from mesa_rol import chat, cli, estado, mapas, reglas_2024, servidor
 
 from apoyo import dados_fijos, repo_temporal
 

@@ -1,0 +1,35 @@
+mesa-de-rol — avisos de licencia y atribución
+=============================================
+
+Código
+------
+El código de este repositorio se distribuye bajo la licencia MIT. El texto
+completo está en `LICENSE`.
+
+Reglas y textos derivados del SRD 5.2.1
+---------------------------------------
+Las reglas de `reglas/`, `guias/` y el catálogo local de `biblioteca/fuentes/`
+adaptan, resumen o traducen material del System Reference Document 5.2.1
+("SRD 5.2.1") de Wizards of the Coast LLC, disponible en
+https://www.dndbeyond.com/srd.
+
+This work includes material from the System Reference Document 5.2.1
+("SRD 5.2.1") by Wizards of the Coast LLC, available at
+https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative
+Commons Attribution 4.0 International License, available at
+https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Este proyecto es compatible con quinta edición («5E compatible»). No está
+afiliado ni respaldado por Wizards of the Coast.
+
+Imágenes y mapas de la biblioteca
+---------------------------------
+Las imágenes y mapas de `biblioteca/` que declaran `CC0-1.0` en sus índices se
+distribuyen bajo CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Partidas de ejemplo
+-------------------
+Los textos de las partidas de ejemplo (por ejemplo, `partidas/los-hermanos-del-neva/`)
+pertenecen a sus autores y se incluyen como muestra de uso. No se reclaman bajo
+la licencia MIT del código.

@@ -16,10 +16,9 @@ import shutil
 import unittest
 import urllib.error
 from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
 from unittest import mock
 
-from mesa import cli, fuentes
+from mesa_rol import cli, fuentes
 
 from apoyo import REPO, repo_temporal
 

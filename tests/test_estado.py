@@ -1,13 +1,11 @@
 import io
-import json
 import shutil
 import unittest
 import urllib.error
 from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
 from unittest import mock
 
-from mesa import cli, estado, imagenes, informes, lecciones
+from mesa_rol import cli, estado, imagenes, informes, lecciones
 
 from apoyo import PNG_1X1, dados_fijos, repo_temporal
 

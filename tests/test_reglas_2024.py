@@ -21,13 +21,12 @@ Casos cotejados contra el SRD 5.2.1:
 
 from __future__ import annotations
 
-import copy
 import io
 import json
 import unittest
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 
-from mesa import capacidades, cli, dados, estado, reglas, reglas_2024
+from mesa_rol import capacidades, cli, dados, reglas, reglas_2024
 
 from apoyo import REPO, repo_temporal
 

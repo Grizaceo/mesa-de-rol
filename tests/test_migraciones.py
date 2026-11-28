@@ -17,7 +17,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from mesa import capacidades, cli, esquemas, estado, migraciones
+from mesa_rol import capacidades, cli, esquemas, estado, migraciones
 
 from apoyo import REPO, repo_temporal
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from .. import estado, mapas, memoria
+from .. import mapas, memoria
 from ..texto import norm
 from . import comunes
 from .comunes import _cargar, _cerrar, _cerrar_mapa, _imprimir, _recargar
@@ -205,7 +205,7 @@ def c_mundo(args) -> None:
     elif args.accion == "trazo":
         trazo = mapas.poner_trazo(datos, args.nombre, tipo=args.tipo, puntos=args.puntos, nota=args.nota, en=args.en, quitar=args.quitar)
         texto = f"Trazo {'quitado' if args.quitar else 'en el mapa'}: {trazo['nombre']} ({trazo.get('tipo')}, {mapas.cifra(trazo.get('longitud', 0))} km)"
-        evento = {"tipo": "mundo", "accion": "trazo", "id": trazo["id"], "nombre": trazo["nombre"], "tipo": trazo.get("tipo"), "quitado": bool(args.quitar)}
+        evento = {"tipo": "mundo", "accion": "trazo", "id": trazo["id"], "nombre": trazo["nombre"], "tipo_trazo": trazo.get("tipo"), "quitado": bool(args.quitar)}
     elif args.accion == "generar":
         gen = mapas.generar_mundo(datos, semilla=args.semilla, bioma=args.bioma, lugares_n=args.lugares, en=args.en, nombre=args.nombre)
         texto = mapas.mundo_texto(datos) if comunes._lote is None else f"Mapa del mundo generado (semilla {gen['semilla']}, {gen['lugares']} lugares)."

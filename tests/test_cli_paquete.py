@@ -1,4 +1,4 @@
-"""El paquete `mesa.cli` reemplaza el módulo monolito sin cambiar la fachada pública."""
+"""El paquete `mesa_rol.cli` reemplaza el módulo monolito sin cambiar la fachada pública."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 class TestCliPaquete(unittest.TestCase):
     def test_es_paquete_con_main(self):
-        from mesa import cli
+        from mesa_rol import cli
         self.assertEqual(Path(cli.__file__).name, "__init__.py")
         self.assertTrue(callable(cli.main))
         self.assertIn("turno", cli.ESCRIBEN)
@@ -19,28 +19,43 @@ class TestCliPaquete(unittest.TestCase):
     def test_importar_no_carga_el_servidor(self):
         codigo = (
             "import sys\n"
-            "from mesa import cli\n"
+            "from mesa_rol import cli\n"
             "assert callable(cli.main)\n"
-            "assert 'mesa.servidor' not in sys.modules\n"
-            "assert 'mesa.cli.parser' not in sys.modules\n"
+            "assert 'mesa_rol.servidor' not in sys.modules\n"
+            "assert 'mesa_rol.cli.parser' not in sys.modules\n"
         )
         r = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_el_parser_se_reusa(self):
-        from mesa.cli.parser import construir
+        from mesa_rol.cli.parser import construir
         self.assertIs(construir(), construir())
 
     def test_construir_parser_no_carga_submodulos_de_comandos(self):
         codigo = (
             "import sys\n"
-            "from mesa.cli.parser import construir\n"
+            "from mesa_rol.cli.parser import construir\n"
             "construir()\n"
             "for sub in ('admin', 'combate', 'escena', 'partida', 'registro'):\n"
-            "    assert f'mesa.cli.{sub}' not in sys.modules, sub\n"
+            "    assert f'mesa_rol.cli.{sub}' not in sys.modules, sub\n"
         )
         r = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_version_en_la_cli(self):
+        import contextlib
+        import io
+        from mesa_rol import __version__, cli
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(io.StringIO()) as salida:
+            cli.main(["--version"])
+        self.assertEqual(cm.exception.code, 0)
+        self.assertEqual(salida.getvalue().strip(), f"mesa {__version__}")
+
+    def test_servir_sin_agente_ni_tailscale_por_defecto(self):
+        from mesa_rol.cli.parser import construir
+        args = construir().parse_args(["servir"])
+        self.assertIsNone(args.agente)
+        self.assertFalse(args.tailscale)
 
     def test_modulos_js_del_visor_tienen_sintaxis_e_imports_validos(self):
         import re

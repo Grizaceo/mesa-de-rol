@@ -4,7 +4,7 @@ import { construirCatalogoCharacters } from "./ficha.js";
 
 // ---------- zona (cuadrícula) ----------
 // Aquí no hay reglas: el motor resuelve terreno, visión, cobertura, camino, área e
-// iluminación (mesa/mapis/zona.py → `proyeccion_zona`) y el visor solo pinta lo que
+// iluminación (mesa_rol/mapas/zona.py → `proyeccion_zona`) y el visor solo pinta lo que
 // llega en `/api/zona`. Una sola fuente de verdad para el SRD, también en pantalla.
 const COLUMNAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const CASILLA = 32;

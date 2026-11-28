@@ -1,24 +1,68 @@
 [project]
 name = "mesa-de-rol"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Mesa de rol dirigida por IA: motor d20 simple, estado de partida, visor de dados y fichas, y lecciones entre historias."
 readme = "README.md"
 requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Cristóbal Muñoz"}]
+keywords = ["rpg", "role-playing", "d20", "dnd", "srd", "game-master", "ai", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Spanish",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment :: Role-Playing",
+]
 dependencies = []
 
 [project.scripts]
-mesa = "mesa.cli:main"
+mesa = "mesa_rol.cli:main"
+mesa-mcp = "mesa_rol.mcp:main"
+
+[project.optional-dependencies]
+test = ["tomli; python_version < '3.11'"]
+dev = ["build>=1.2", "ruff>=0.6", "twine>=5"]
+
+[project.urls]
+Homepage = "https://github.com/Grizaceo/mesa-de-rol"
+Repository = "https://github.com/Grizaceo/mesa-de-rol"
+Issues = "https://github.com/Grizaceo/mesa-de-rol/issues"
+Changelog = "https://github.com/Grizaceo/mesa-de-rol/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-# Los subpaquetes (`mesa.mapas`, `mesa.cli`, …) tienen que ir en la lista o el
-# wheel se instala sin ellos y `import mesa.mapas` falla fuera del checkout.
-packages = ["mesa", "mesa.mapas", "mesa.cli", "mesa.servidor", "mesa.reglas_2024"]
+# Los subpaquetes (`mesa_rol.mapas`, `mesa_rol.cli`, …) tienen que ir en la lista o el
+# wheel se instala sin ellos y `import mesa_rol.mapas` falla fuera del checkout.
+# El importable es `mesa_rol` (no `mesa`) para no colisionar con el paquete `mesa` de PyPI.
+packages = ["mesa_rol", "mesa_rol.mapas", "mesa_rol.cli", "mesa_rol.servidor", "mesa_rol.reglas_2024"]
+include-package-data = true
+license-files = ["LICENSE", "NOTICE", "LICENCIA-SRD.md"]
 
 # Copia empaquetada de los recursos inmutables (visor/, partidas/_plantilla/, adaptadores/).
 # Se regenera con `bin/mesa recursos sync`; tests/test_distribucion.py vigila que esté en sincronía.
 [tool.setuptools.package-data]
-mesa = ["recursos/**/*"]
+mesa_rol = ["recursos/**/*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "mesa_rol.__version__"}
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude = ["mesa_rol/recursos"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]

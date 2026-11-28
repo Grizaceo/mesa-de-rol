@@ -22,13 +22,12 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
 import unittest
 from contextlib import contextmanager, redirect_stderr
 from pathlib import Path
 from unittest import mock
 
-from mesa import bloqueo, cli, estado
+from mesa_rol import bloqueo, cli, estado
 
 from apoyo import REPO
 
@@ -64,7 +63,7 @@ def correr(raiz: Path, *args: str, espera_candado: float | None = None) -> subpr
     entorno_ = entorno(raiz)
     if espera_candado is not None:
         entorno_["MESA_ESPERA_CANDADO"] = str(espera_candado)
-    return subprocess.run([sys.executable, "-m", "mesa", *args], cwd=REPO, env=entorno_,
+    return subprocess.run([sys.executable, "-m", "mesa_rol", *args], cwd=REPO, env=entorno_,
                           capture_output=True, text=True, timeout=60)
 
 
@@ -107,7 +106,7 @@ class TestSinPerdidas(unittest.TestCase):
             ya = raiz / "ya"
             guion = (
                 "import os, sys, time\n"
-                "from mesa import cli\n"
+                "from mesa_rol import cli\n"
                 "while not os.path.exists(os.environ['ESPERA']): time.sleep(0.005)\n"
                 "sys.exit(cli.main(['recurso', 'caja', '--sumar', '1']))\n"
             )
@@ -130,7 +129,7 @@ class TestCandado(unittest.TestCase):
     def _candado_tomado(self, raiz: Path):
         guion = (
             "import time\n"
-            "from mesa import bloqueo, estado\n"
+            "from mesa_rol import bloqueo, estado\n"
             "with bloqueo.candado(estado.ruta_candado('neva'), 5):\n"
             "    print('tomado', flush=True)\n"
             "    time.sleep(2)\n"
@@ -240,7 +239,7 @@ class TestRecuperacion(unittest.TestCase):
             self.assertEqual(len(estado.leer_eventos("neva")), 2, "la recuperación no duplica")
 
     def test_si_ya_se_aplico_todo_no_se_repite(self):
-        with raiz_temporal() as raiz:
+        with raiz_temporal():
             datos = estado.cargar("neva")
             datos.setdefault("recursos", {})["caja"] = 3
             diario = estado.ruta_diario("neva")

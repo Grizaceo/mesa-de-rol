@@ -9,7 +9,7 @@ las acciones de mesa, los mismos efectos; lo que cambia es la autoridad.
 | **CLI deliberada** (`bin/mesa ...`, la que teclea una persona) | Lo anterior **y** la administración e importaciones: `harness` (instalar la skill, regenerar adaptadores, verificar), `servir`, `documento agregar --archivo`, `imagen generar`, `imagen biblioteca-agregar`, rutas o URLs en `imagen elegir`, y el catálogo externo (`fuentes buscar` y `fuentes actualizar` salen a la red). |
 | **Visor** (el navegador, `bin/mesa servir`) | Leer la partida **filtrada por lo que saben los personajes** (`mesa/vista.py`), **escribir la memoria** (`POST /api/memoria`), **jugar con la ficha propia** (`POST /api/tirar`: pruebas, ataques, daño, descansos, vida, inventario) y, si se arrancó con `--agente`, **hablar con el narrador** (`POST /api/chat`). Crear o configurar campañas (`POST /api/campana`) también vale desde la sala; los permisos del agente y cambiar de agente o de sesión son solo del **anfitrión**. Enemigos, escena y mapas los cambia el narrador. |
 
-La política vive en `mesa/capacidades.py` y se aplica dos veces: al parsear el comando y,
+La política vive en `mesa_rol/capacidades.py` y se aplica dos veces: al parsear el comando y,
 con el mismo examen, a cada cambio anidado de `turno --cambio`. No basta bloquear el primer
 token del texto: `documento agregar T --archivo /fuera/secreto.txt` se rechaza igual suelto
 que dentro de un turno, y también a través de un symlink, porque lo que se prohíbe es leer

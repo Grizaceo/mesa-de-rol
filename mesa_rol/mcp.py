@@ -287,5 +287,10 @@ def servir(entrada=None, salida=None) -> None:
         salida.flush()
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Entry point del console script `mesa-mcp` (y de `python -m mesa_rol.mcp`)."""
     servir()
+
+
+if __name__ == "__main__":
+    main()

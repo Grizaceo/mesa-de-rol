@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 
-from mesa import reglas
+from mesa_rol import reglas
 
 from apoyo import REPO, dados_fijos
 

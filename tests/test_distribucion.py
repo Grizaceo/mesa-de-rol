@@ -2,7 +2,7 @@
 
 Dos garantías separadas:
 
-  * `mesa/recursos/` es una copia byte a byte de `visor/`, `partidas/_plantilla/` y
+  * `mesa_rol/recursos/` es una copia byte a byte de `visor/`, `partidas/_plantilla/` y
     `adaptadores/`, y sigue siéndolo (`test_sync_*`, guarda contra ediciones a mano).
   * el wheel funciona instalado fuera del checkout: crea partidas con la plantilla
     empaquetada, sirve el visor empaquetado y escribe los datos solo bajo la raíz
@@ -12,7 +12,6 @@ Dos garantías separadas:
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -23,7 +22,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
-from mesa import cli, distribucion
+from mesa_rol import cli, distribucion
 
 from apoyo import REPO
 
@@ -52,7 +51,7 @@ def origen_falso(contenido: dict[str, str]):
 class TestCopiaEmpaquetada(unittest.TestCase):
     def test_copia_en_sincronia_con_el_repositorio(self):
         pendientes = distribucion.diferencias()
-        self.assertEqual(pendientes, [], "corre `bin/mesa recursos sync` y commitea mesa/recursos/")
+        self.assertEqual(pendientes, [], "corre `bin/mesa recursos sync` y commitea mesa_rol/recursos/")
 
     def test_sync_copia_actualiza_y_borra(self):
         with origen_falso(CONTENIDO_FALSO) as (raiz, copias):
@@ -123,7 +122,7 @@ class TestWheelInstalado(unittest.TestCase):
         # Se construye desde una copia con señuelos, no desde el checkout: el wheel no debe
         # llevarse partidas, lecciones ni archivos de harness, y el repo queda limpio.
         cls.fuente = cls.base / "fuente"
-        shutil.copytree(REPO / "mesa", cls.fuente / "mesa", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(REPO / "mesa_rol", cls.fuente / "mesa_rol", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy2(REPO / "pyproject.toml", cls.fuente / "pyproject.toml")
         shutil.copy2(REPO / "README.md", cls.fuente / "README.md")
         for relativo in ("partidas/secreta/partida.json", "lecciones/lecciones.jsonl",
@@ -166,32 +165,32 @@ class TestWheelInstalado(unittest.TestCase):
     def test_la_rueda_lleva_los_recursos_y_nada_de_las_partidas(self):
         with zipfile.ZipFile(self.rueda) as z:
             nombres = z.namelist()
-        for esperado in ("mesa/cli/__init__.py", "mesa/mapas/__init__.py", "mesa/servidor/__init__.py",
-                         "mesa/reglas_2024/__init__.py", "mesa/reglas_2024/magia.py",
-                         "mesa/reglas_2024/catalogo.py", "mesa/reglas_2024/personaje.py",
-                         "mesa/reglas_2024/combate.py",
-                         "mesa/mapas/terreno.py", "mesa/mapas/vision.py", "mesa/mapas/luz.py",
-                         "mesa/servidor/sala.py", "mesa/servidor/campanas.py", "mesa/servidor/tiradas.py",
-                         "mesa/recursos/visor/index.html", "mesa/recursos/visor/app.js",
-                         "mesa/recursos/visor/nucleo.js", "mesa/recursos/visor/audio.js",
-                         "mesa/recursos/visor/ficha.js",
-                         "mesa/recursos/visor/zona.js", "mesa/recursos/visor/mundo.js",
-                         "mesa/recursos/visor/dados.js",
-                         "mesa/recursos/visor/historia.js", "mesa/recursos/visor/chat.js",
-                         "mesa/recursos/visor/campana.js", "mesa/recursos/visor/tiradas.js",
-                         "mesa/recursos/visor/inventario.js",
-                         "mesa/recursos/partidas/_plantilla/partida.json",
-                         "mesa/recursos/adaptadores/hermes/mesa-de-rol/SKILL.md",
-                         "mesa/recursos/adaptadores/comandos/retomar.md"):
+        for esperado in ("mesa_rol/cli/__init__.py", "mesa_rol/mapas/__init__.py", "mesa_rol/servidor/__init__.py",
+                         "mesa_rol/reglas_2024/__init__.py", "mesa_rol/reglas_2024/magia.py",
+                         "mesa_rol/reglas_2024/catalogo.py", "mesa_rol/reglas_2024/personaje.py",
+                         "mesa_rol/reglas_2024/combate.py",
+                         "mesa_rol/mapas/terreno.py", "mesa_rol/mapas/vision.py", "mesa_rol/mapas/luz.py",
+                         "mesa_rol/servidor/sala.py", "mesa_rol/servidor/campanas.py", "mesa_rol/servidor/tiradas.py",
+                         "mesa_rol/recursos/visor/index.html", "mesa_rol/recursos/visor/app.js",
+                         "mesa_rol/recursos/visor/nucleo.js", "mesa_rol/recursos/visor/audio.js",
+                         "mesa_rol/recursos/visor/ficha.js",
+                         "mesa_rol/recursos/visor/zona.js", "mesa_rol/recursos/visor/mundo.js",
+                         "mesa_rol/recursos/visor/dados.js",
+                         "mesa_rol/recursos/visor/historia.js", "mesa_rol/recursos/visor/chat.js",
+                         "mesa_rol/recursos/visor/campana.js", "mesa_rol/recursos/visor/tiradas.js",
+                         "mesa_rol/recursos/visor/inventario.js",
+                         "mesa_rol/recursos/partidas/_plantilla/partida.json",
+                         "mesa_rol/recursos/adaptadores/hermes/mesa-de-rol/SKILL.md",
+                         "mesa_rol/recursos/adaptadores/comandos/retomar.md"):
             self.assertIn(esperado, nombres)
         # Fuera del paquete no viaja nada (solo la metadata del wheel), y los señuelos de la
         # fuente (partidas, lecciones, .hermes, visor/ y adaptadores/ de raíz) se quedan fuera.
-        fuera = [n for n in nombres if ".dist-info" not in n and not n.startswith("mesa/")]
-        self.assertEqual(fuera, [], "los recursos van bajo mesa/recursos/")
+        fuera = [n for n in nombres if ".dist-info" not in n and not n.startswith("mesa_rol/")]
+        self.assertEqual(fuera, [], "los recursos van bajo mesa_rol/recursos/")
         self.assertEqual([n for n in nombres if "secreta" in n or ".hermes" in n], [])
         self.assertEqual([n for n in nombres if n.startswith(("visor/", "partidas/", "adaptadores/", "lecciones/", "biblioteca/"))], [])
         self.assertFalse([n for n in nombres if n.startswith(("visor/", "partidas/", "adaptadores/"))],
-                         "los recursos van bajo mesa/recursos/, no en la raíz del wheel")
+                         "los recursos van bajo mesa_rol/recursos/, no en la raíz del wheel")
 
     def test_instalado_funciona_fuera_del_checkout(self):
         datos = self.base / "datos-minimo"
@@ -241,7 +240,7 @@ class TestWheelInstalado(unittest.TestCase):
     def _sondear_visor(self, datos: Path, archivo: str) -> dict:
         codigo = (
             "import json, sys, threading, urllib.error, urllib.request\n"
-            "from mesa import servidor\n"
+            "from mesa_rol import servidor\n"
             "srv = servidor.crear('127.0.0.1', 0)\n"
             "puerto = srv.server_address[1]\n"
             "threading.Thread(target=srv.serve_forever, daemon=True).start()\n"

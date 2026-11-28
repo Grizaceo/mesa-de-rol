@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from mesa import cli, estado, imagenes, mapas, mcp
+from mesa_rol import cli, estado, imagenes, mapas, mcp
 
 from apoyo import REPO, PNG_1X1, dados_fijos, repo_temporal
 
@@ -258,7 +258,7 @@ class TestProcesoReal(unittest.TestCase):
             ]
             entrada = "\n".join(json.dumps(m) for m in mensajes) + "\n"
             entorno = dict(os.environ, PYTHONPATH=str(REPO), MESA_RAIZ=str(raiz))
-            r = subprocess.run([sys.executable, "-m", "mesa.mcp"], input=entrada, capture_output=True, text=True, timeout=30, env=entorno)
+            r = subprocess.run([sys.executable, "-m", "mesa_rol.mcp"], input=entrada, capture_output=True, text=True, timeout=30, env=entorno)
             lineas = [json.loads(l) for l in r.stdout.splitlines()]
             self.assertEqual([l["id"] for l in lineas], [1, 2, 3])
             self.assertIn("Los Hermanos del Neva", lineas[1]["result"]["content"][0]["text"])
@@ -276,7 +276,7 @@ class TestProcesoReal(unittest.TestCase):
             ]
             entrada = "\n".join(json.dumps(m) for m in mensajes) + "\n"
             entorno = dict(os.environ, PYTHONPATH=str(REPO), MESA_RAIZ=str(raiz))
-            r = subprocess.run([sys.executable, "-m", "mesa.mcp"], input=entrada, capture_output=True, text=True, timeout=30, env=entorno)
+            r = subprocess.run([sys.executable, "-m", "mesa_rol.mcp"], input=entrada, capture_output=True, text=True, timeout=30, env=entorno)
             lineas = [json.loads(l) for l in r.stdout.splitlines()]
             self.assertEqual([l["id"] for l in lineas], [1, 2])
             self.assertTrue(lineas[0]["result"]["isError"])

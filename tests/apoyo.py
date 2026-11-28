@@ -8,7 +8,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from mesa import dados, estado
+from mesa_rol import dados, estado
 
 REPO = Path(__file__).resolve().parent.parent
 

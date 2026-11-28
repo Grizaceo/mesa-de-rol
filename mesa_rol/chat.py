@@ -177,7 +177,7 @@ class Narrador:
             {"name": "MESA_RAIZ", "value": str(estado.RAIZ)}, {"name": "MESA_PARTIDA", "value": slug},
             {"name": "PYTHONPATH", "value": paquete + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")},
         ]
-        return [{"name": "mesa", "command": sys.executable, "args": ["-m", "mesa.mcp"], "env": env}]
+        return [{"name": "mesa", "command": sys.executable, "args": ["-m", "mesa_rol.mcp"], "env": env}]
 
     def _sesion_guardada(self, slug: str) -> dict:
         ruta = estado.dir_partida(slug) / ARCHIVO_SESION
