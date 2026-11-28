@@ -1,6 +1,6 @@
 include LICENSE
 include NOTICE
-include LICENCIA-SRD.md
+include docs/LICENCIA-SRD.md
 include README.md
 include AGENTS.md
 include CHANGELOG.md

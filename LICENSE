@@ -1,6 +1,10 @@
 MIT License
 
-Copyright (c) 2026 Cristóbal Muñoz
+Copyright (c) 2026 Cristóbal Muñoz y Juan Páez
+
+Esta licencia cubre el código original de este repositorio (el motor de `mesa_rol/`, la CLI,
+el visor y las pruebas). El texto de reglas adaptado del SRD 5.2.1 conserva su propia
+licencia, CC-BY-4.0: ver [docs/LICENCIA-SRD.md](docs/LICENCIA-SRD.md).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

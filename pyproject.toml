@@ -5,7 +5,7 @@ description = "Mesa de rol dirigida por IA: motor d20 simple, estado de partida,
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-authors = [{name = "Cristóbal Muñoz"}]
+authors = [{name = "Cristóbal Muñoz"}, {name = "Juan Páez"}]
 keywords = ["rpg", "role-playing", "d20", "dnd", "srd", "game-master", "ai", "cli"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -49,7 +49,7 @@ build-backend = "setuptools.build_meta"
 # El importable es `mesa_rol` (no `mesa`) para no colisionar con el paquete `mesa` de PyPI.
 packages = ["mesa_rol", "mesa_rol.mapas", "mesa_rol.cli", "mesa_rol.servidor", "mesa_rol.reglas_2024"]
 include-package-data = true
-license-files = ["LICENSE", "NOTICE", "LICENCIA-SRD.md"]
+license-files = ["LICENSE", "NOTICE", "docs/LICENCIA-SRD.md"]
 
 # Copia empaquetada de los recursos inmutables (visor/, partidas/_plantilla/, adaptadores/).
 # Se regenera con `bin/mesa recursos sync`; tests/test_distribucion.py vigila que esté en sincronía.

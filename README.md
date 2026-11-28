@@ -1,76 +1,74 @@
 # Mesa de rol
 
-Partidas de rol por chat donde **una IA dirige la historia** a medida que los jugadores
-responden. El repo pone alrededor del director todo lo que una buena mesa necesita:
+Una mesa de rol por chat en la que una IA dirige la historia y los dados que salen son los que se tiran.
 
-- **Reglas d20 simples**, compatibles con D&D quinta edición (SRD 5.2.1) y pensadas para principiantes.
-- **Dados reales y registrados**: nada de tiradas inventadas.
-- **Estado persistente** de la partida: fichas, escena, PNJ, pistas, tramas, recursos y relojes.
-- **Un visor web para tener al lado del chat**: los dados animados, la ficha, el mapa de la zona en cuadrícula, el mapa del mundo, la ambientación, los documentos que encuentran los personajes y la memoria de la historia.
-- **Memoria que no crece con la conversación**: hechos clave, «Hasta ahora» y una línea por escena, dentro de un presupuesto. El narrador los propone y el jugador los corrige desde el visor; al retomar, eso reemplaza a releer todo el chat.
-- **Imágenes de ambiente opcionales**: tarjeta local, una imagen existente o una generada.
-- **Lecciones entre historias**: cada historia nueva arranca con lo aprendido en las anteriores.
+## Estado
 
-La primera partida, *Los Hermanos del Neva* (Rusia, 1917), está guardada en pausa justo donde quedó.
+Alpha en marcha. Funciona hoy: un motor de reglas d20 con estado persistente, un visor web para
+tener al lado del chat, una memoria de la historia que no crece con la conversación y lecciones que
+pasan de una partida a la siguiente.
 
-**Esquemas.** Cada partida declara el suyo en `partida.json`. Las de antes de los esquemas (como
-*Los Hermanos del Neva*) son legacy (`d20-simple`, cuatro atributos-bono) y se abren tal como
-quedaron. Las nuevas nacen en el esquema 2 (`dnd-2024`, seis características con puntuación,
-valores derivados en `mesa_rol/esquemas.py`). `prueba`, `ataque`, salvaciones y habilidades ya
-calculan con el motor 2024; subir de nivel sigue siendo mecánica de `d20-simple` y se rechaza
-en una partida 2024 en vez de aplicarse mal.
+- **Partida de demo:** [`partidas/los-hermanos-del-neva/`](partidas/los-hermanos-del-neva/) es la
+  partida de ejemplo que viaja en el repo. Dos hermanos pescadores en Petrogrado, otoño de 1917, con
+  su biblia, su bitácora, su escena a medias y sus notas del director. Está guardada en pausa a
+  mitad de escena y se abre tal como quedó.
+- **Dos esquemas de reglas:** `d20-simple` (cuatro atributos-bono) para la demo y las partidas
+  anteriores; `dnd-2024` (seis características con puntuación) para las nuevas. El motor de 2024
+  ya calcula pruebas y ataques; lo que no calcula es la subida de nivel: ver
+  [Límites](#límites).
+- **Beta con CI:** la suite corre en GitHub Actions (Python 3.10–3.14), el lint y el build del
+  paquete están en el workflow y los tags `v*` generan un GitHub Release. Todavía no hay
+  publicación en un registro de paquetes.
 
-## Probar en cinco minutos
+## Cómo correrlo
 
-Requisitos: Python 3.10 o más y git. El motor no tiene dependencias de Python. Para el chat
-dentro del visor necesitas además un agente ACP instalado (Hermes, Devin, Codex, Claude Code o
-Gemini CLI); sin él, el visor abre sin chat y se narra desde la terminal.
-
-```bash
-git clone https://github.com/Grizaceo/mesa-de-rol.git
-cd mesa-de-rol
-bin/mesa partidas          # la partida de ejemplo es los-hermanos-del-neva
-bin/mesa usar los-hermanos-del-neva
-bin/mesa retomar --narrador "mi-harness/mi-modelo"
-bin/mesa servir            # visor en http://127.0.0.1:8765 (sin chat)
-```
-
-La distribución soportada es el repositorio clonado: ahí viven `AGENTS.md`, `guias/`, `reglas/`
-y las partidas de ejemplo. El wheel instala la CLI y el visor, pero no el contrato ni las guías.
-
-## Jugar, con el harness que quieras
-
-El narrador puede vivir en Claude Code, Codex, Hermes, OpenCode, Devin, Gemini CLI, Cursor o cualquier agente que lea `AGENTS.md`:
+Tres comandos, probados en un clon limpio. No hay que instalar nada: Python 3.10 o superior, sin
+dependencias.
 
 ```bash
-claude      # o: codex · hermes · opencode · devin · gemini · cursor-agent
-# luego: «retomemos la partida» (o /retomar donde haya comandos)
+git clone https://github.com/Grizaceo/mesa-de-rol.git && cd mesa-de-rol
+bin/mesa harness sync    # deja tu harness listo (Claude Code, Codex, OpenCode, Gemini CLI, Cursor)
+bin/mesa servir          # el visor, en http://127.0.0.1:8765 (sin chat)
+bin/mesa retomar --narrador "tu-harness/tu-modelo"   # cuando vayas a narrar
 ```
 
-El agente ejecuta `bin/mesa retomar --narrador "<harness>/<modelo>"`, lee el traspaso pendiente y dirige con las herramientas del repo:
+El visor abre con la partida de demo: la escena, las fichas de los dos hermanos, los PNJ y las
+pistas que han salido, la bitácora de tiradas y la imagen de la escena. El mapa de la zona, los
+documentos y la memoria son de las partidas nuevas: la demo es anterior a esas tres cosas.
 
-- **Cualquier harness con shell:** la CLI `bin/mesa`.
-- **Harnesses con MCP:** el servidor `mesa` (`bin/mesa-mcp`), ya configurado para cada uno.
+El visor abre sin chat: se narra desde la terminal o desde el harness, como siempre. Para hablar
+con el narrador desde el navegador hace falta un agente ACP instalado y `bin/mesa servir --agente
+hermes` (o `--agente devin`, `--agente-cmd '...'`); sin esa bandera no se lanza ningún proceso de
+IA. `--sin-agente` lo deja explícitamente en solo lectura, con la bitácora en el centro.
 
-Se puede cambiar de harness entre sesiones: `mesa pausar` en uno y `mesa retomar` en otro. La matriz, lo verificado y las particularidades de cada harness están en [`guias/harnesses.md`](guias/harnesses.md).
+Para jugar de verdad, abre tu harness en el repo y dile «retomemos la partida». El narrador lee
+[`AGENTS.md`](AGENTS.md) y tira con las herramientas del repo: la CLI (`bin/mesa`) o el servidor MCP
+(`bin/mesa-mcp`). La guía de cada harness está en [`guias/harnesses.md`](guias/harnesses.md).
 
-Para ver la mesa en vivo:
+## Cómo funciona
 
-```bash
-bin/mesa servir                # http://127.0.0.1:8765
+```mermaid
+flowchart LR
+  J["Jugador escribe en el chat"] --> N["Narrador: lee AGENTS.md"]
+  N --> T["prueba · ataque · tirar · suerte"]
+  T --> B["estado y bitácora en el repo"]
+  B --> V["visor web"]
+  V --> J
 ```
 
-**Jugar desde el navegador, con el chat al centro** (como Friends & Fables): el visor habla con el
-narrador por ACP (Agent Client Protocol), el mismo protocolo que usan los editores, y la
-conversación ocurre en la página, con las tiradas y los cambios como tarjetas dentro del chat y la
-ficha, la memoria y los mapas a los lados.
+- **El contrato vive en el repo.** `AGENTS.md` es lo que lee cualquier agente, en cualquier harness;
+  `adaptadores/` es el origen de los comandos `/retomar`, `/pausar` y `/nueva-historia`.
+- **Los dados son reales.** El narrador no inventa resultados: cada tirada pasa por el motor y
+  queda en `eventos.jsonl` con los dados que salieron.
+- **El estado es un archivo.** Fichas, escena, PNJ, pistas, tramas y recursos viven en
+  `partida.json`; los secretos del director, en `director.md`, que el visor no sirve.
+- **La memoria no crece con la conversación.** Hechos clave, «Hasta ahora» y una línea por escena,
+  dentro de un presupuesto. Retomar una partida en una sesión nueva no es releer el chat.
+- **Cambiar de harness es pausar y retomar.** `bin/mesa pausar` deja el traspaso; `bin/mesa retomar`
+  lo recoge en otro agente, en la misma máquina o en otra.
 
-```bash
-bin/mesa servir --agente hermes              # Hermes, perfil `narrador`
-bin/mesa servir --agente devin               # o Devin (`devin acp`), gemini...
-bin/mesa servir --agente-cmd 'hermes -p otro acp'
-bin/mesa servir --agente hermes --tailscale  # además, escribir desde tu otro equipo vía `tailscale serve`
-```
+El detalle está en [`guias/`](guias/README.md) (jugadores, director, combate, condiciones) y en
+[`docs/`](docs/README.md) (la CLI, la arquitectura y la atribución del SRD).
 
 El agente sigue siendo el mismo, con este `AGENTS.md` y el MCP `mesa` de la partida; lo que piensa y lo
 que leen sus herramientas no se muestra. Sin `--agente`, el centro muestra la bitácora como conversación
@@ -81,14 +79,37 @@ No hay que instalar nada: Python ≥ 3.10, sin dependencias. `bin/mesa` es la CL
 instalar el comando, `pipx install .` o `uv tool install .` instalan la CLI y el visor; para
 tener también `AGENTS.md`, `guias/` y `reglas/`, usa el repositorio clonado.
 
-**Dónde viven los datos.** Corriendo desde el repositorio, en `partidas/`, `lecciones/` y
-`biblioteca/` del propio repo. Con el paquete instalado (wheel), en `$MESA_RAIZ` si está definida,
-o en `$XDG_DATA_HOME/mesa-de-rol` (por defecto `~/.local/share/mesa-de-rol`). El visor, la
-plantilla y los adaptadores viajan dentro del paquete (`mesa/recursos/`): `bin/mesa recursos
-sync` regenera esa copia desde el repositorio y `mesa harness verificar` avisa si se
-desincronizó. El paquete nunca lleva partidas, lecciones ni bibliotecas personales.
+## Cómo se hizo
 
-## La CLI
+- **Decidí y revisé:** el alcance, la arquitectura y qué se publica. El mantenimiento (Grizaceo)
+  escribió el reglamento, el contrato del director y las guías, y aprobó cada cambio que entró.
+- **Escrito por la IA:** casi todo el código, el motor de reglas, el visor y las pruebas, en Claude
+  Code, Codex, Hermes, OpenCode y Devin. La primera versión de este README también la escribió un agente.
+- **Verifiqué:** `python3 -m unittest discover -s tests` (264 pruebas) pasa en esta máquina y en CI,
+  el quickstart de arriba se probó en un clon limpio y `vitrina check .` no reporta errores.
+- **Sin verificar:** el comportamiento de cada harness se probó en la máquina del mantenimiento
+  (2026-10-15) y no en CI; la generación de imágenes sale a la red y necesita claves propias, así
+  que no se probó aquí; no hay publicaciones en un registro de paquetes.
+
+## Límites
+
+- **El esquema `dnd-2024` todavía no calcula la subida de nivel.** `nivel` se niega y el motor
+  prefiere no responder a responder mal. Las pruebas y los ataques sí se calculan, con las
+  mecánicas de 2024: modificador, competencia, CA y cobertura. La demo y las partidas anteriores
+  usan `d20-simple`, que sí calcula la subida de nivel.
+- **El motor de reglas de 2024 es un corte vertical.** Hay características, competencia, pericia,
+  combate, salvaciones y conjuros; lo que no está automatizado se resuelve a mano. El detalle está en
+  [`guias/cobertura-2024.md`](guias/cobertura-2024.md).
+- **No hay modo autónomo.** Narrar exige un agente de terminal: no hay un runner que llame a un
+  modelo por API.
+- **Las imágenes cuestan crédito y salen a la red.** Son opcionales: la biblioteca local y la tarjeta
+  de escena cubren el caso normal.
+- **El visor es local.** Abre sin chat; el chat con el narrador por ACP es opt-in (`--agente
+  hermes`, por ejemplo) y `--sin-agente` lo deja en solo lectura, con la bitácora. Ver
+  [`guias/seguridad.md`](guias/seguridad.md).
+- **La configuración de cada harness es local.** `bin/mesa harness sync` la genera en tu máquina; el
+  repo lleva el contrato (`AGENTS.md`), sus punteros (`CLAUDE.md`, `GEMINI.md`), el MCP común
+  (`.mcp.json`) y las fuentes (`adaptadores/`).
 
 | Comando | Para qué |
 |---|---|
@@ -183,5 +204,6 @@ La CI corre la suite en Python 3.10–3.14, el lint y el build del wheel y del s
 
 El código se distribuye bajo la licencia MIT; ver [`LICENSE`](LICENSE). Las reglas adaptan el
 SRD 5.2.1 de Wizards of the Coast (CC-BY-4.0) y las imágenes de la biblioteca que lo declaran
-son CC0; la atribución completa está en [`NOTICE`](NOTICE) y [`LICENCIA-SRD.md`](LICENCIA-SRD.md).
-Compatible con quinta edición, sin afiliación con Wizards of the Coast.
+son CC0; la atribución completa está en [`NOTICE`](NOTICE) y
+[`docs/LICENCIA-SRD.md`](docs/LICENCIA-SRD.md). Compatible con quinta edición, sin afiliación
+con Wizards of the Coast.
